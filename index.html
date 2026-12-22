@@ -27,8 +27,8 @@
     <p class="sub">أدخل كود الدخول لفتح ملفات الـ PDF ورابط الامتحان:</p>
 
     <div class="row" id="lockRow">
-      <input id="codeInput" type="text" placeholder="مثال: EGOTH-2001-Y4HV" autocomplete="off" />
-      <button id="unlockBtn" type="button">تفعيل</button>
+      <input id="codeInput" type="text" placeholder="مثال: EGOTH-2001-Y4HV" autocomplete="off" onkeydown="if(event.key==='Enter') unlockPortal();" />
+      <button id="unlockBtn" type="button" onclick="unlockPortal()">تفعيل</button>
     </div>
     <div id="msg"></div>
 
@@ -85,4 +85,61 @@
         });
       });
 
-      if (PDF_FILES[0]) frame.src = PDF
+      if (PDF_FILES[0]) frame.src = PDF_FILES[0].path;
+    }
+
+    async function unlockPortal() {
+      const code = document.getElementById("codeInput").value.trim().toUpperCase();
+      const msg = document.getElementById("msg");
+      const btn = document.getElementById("unlockBtn");
+      if (!code) {
+        msg.style.color = "#f87171";
+        msg.textContent = "اكتب الكود الأول.";
+        return;
+      }
+
+      btn.disabled = true;
+      msg.style.color = "#cbd5e1";
+      msg.textContent = "جاري التحقق...";
+
+      try {
+        const res = await fetch(`${DB_URL}/${encodeURIComponent(code)}.json`);
+        const data = await res.json();
+        if (!data) {
+          msg.style.color = "#f87171";
+          msg.textContent = "الكود غير موجود.";
+          btn.disabled = false;
+          return;
+        }
+
+        const dev = getDeviceId();
+        if (data.used && data.device && data.device !== dev) {
+          msg.style.color = "#f87171";
+          msg.textContent = "الكود مستخدم على جهاز آخر بالفعل.";
+          btn.disabled = false;
+          return;
+        }
+
+        if (!data.used) {
+          await fetch(`${DB_URL}/${encodeURIComponent(code)}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ used: true, device: dev, usedAt: Date.now() })
+          });
+        }
+
+        localStorage.setItem("egoth_code", code);
+        msg.style.color = "#4ade80";
+        msg.textContent = "تم التفعيل بنجاح.";
+        openPortal();
+      } catch (e) {
+        msg.style.color = "#f87171";
+        msg.textContent = "حصل خطأ في الاتصال بقاعدة البيانات.";
+        btn.disabled = false;
+      }
+    }
+
+    if (localStorage.getItem("egoth_code")) openPortal();
+  </script>
+</body>
+</html>

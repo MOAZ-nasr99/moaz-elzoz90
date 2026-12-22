@@ -45,11 +45,6 @@
     const DB_URL = "https://moaz-8a0f0-default-rtdb.firebaseio.com";
     const EXAM_URL = "https://share.gemini.google/06pe6YlFynAi";
     const PDF_FILES = [
-  const PDF_FILES = [
- <script>
-    const DB_URL = "https://moaz-8a0f0-default-rtdb.firebaseio.com";
-    const EXAM_URL = "https://share.gemini.google/06pe6YlFynAi";
-    const PDF_FILES = [
       { title: "السياحة والبيئة VIP", path: "pdf/tourism-env.pdf" },
       { title: "اللغة الاتكيت والبرتكول ESP VIP", path: "pdf/english-esp.pdf" },
       { title: "اللغه الايطاليه VIP", path: "pdf/italian.pdf" },
@@ -78,93 +73,6 @@
         examLink.style.display = "inline-block";
       } else {
         examLink.style.display = "none";
-      }
-
-      const grid = document.getElementById("pdfGrid");
-      const frame = document.getElementById("pdfFrame");
-      grid.innerHTML = PDF_FILES.map((f, i) =>
-        `<button class="item-btn" type="button" data-i="${i}">${f.title}</button>`
-      ).join("");
-
-      grid.querySelectorAll("button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          frame.src = PDF_FILES[Number(btn.dataset.i)].path;
-        });
-      });
-
-      if (PDF_FILES[0]) frame.src = PDF_FILES[0].path;
-    }
-
-    async function unlockPortal() {
-      const code = document.getElementById("codeInput").value.trim().toUpperCase();
-      const msg = document.getElementById("msg");
-      const btn = document.getElementById("unlockBtn");
-      if (!code) {
-        msg.style.color = "#f87171";
-        msg.textContent = "اكتب الكود الأول.";
-        return;
-      }
-
-      btn.disabled = true;
-      msg.style.color = "#cbd5e1";
-      msg.textContent = "جاري التحقق...";
-
-      try {
-        const res = await fetch(`${DB_URL}/${encodeURIComponent(code)}.json`);
-        const data = await res.json();
-        if (!data) {
-          msg.style.color = "#f87171";
-          msg.textContent = "الكود غير موجود.";
-          btn.disabled = false;
-          return;
-        }
-
-        const dev = getDeviceId();
-        if (data.used && data.device && data.device !== dev) {
-          msg.style.color = "#f87171";
-          msg.textContent = "الكود مستخدم على جهاز آخر بالفعل.";
-          btn.disabled = false;
-          return;
-        }
-
-        if (!data.used) {
-          await fetch(`${DB_URL}/${encodeURIComponent(code)}.json`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ used: true, device: dev, usedAt: Date.now() })
-          });
-        }
-
-        localStorage.setItem("egoth_code", code);
-        msg.style.color = "#4ade80";
-        msg.textContent = "تم التفعيل بنجاح.";
-        openPortal();
-      } catch (e) {
-        msg.style.color = "#f87171";
-        msg.textContent = "حصل خطأ في الاتصال بقاعدة البيانات.";
-        btn.disabled = false;
-      }
-    }
-
-    if (localStorage.getItem("egoth_code")) openPortal();
-  </script>
-
-    function getDeviceId() {
-      let id = localStorage.getItem("egoth_device_id");
-      if (!id) {
-        id = "DEV-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2, 8));
-        localStorage.setItem("egoth_device_id", id);
-      }
-      return id;
-    }
-
-    function openPortal() {
-      document.getElementById("lockRow").style.display = "none";
-      document.getElementById("content").style.display = "block";
-      if (EXAM_URL && EXAM_URL !== "https://example.com/exam") {
-        document.getElementById("examLink").href = EXAM_URL;
-      } else {
-        document.getElementById("examLink").style.display = "none";
       }
 
       const grid = document.getElementById("pdfGrid");

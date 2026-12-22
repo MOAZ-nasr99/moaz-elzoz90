@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة إيجوث VIP | PDF والامتحانات</title>
+  <style>
+    body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: #0b1220; color: #f8fafc; padding: 24px 16px; }
+    .box { max-width: 860px; margin: 0 auto; background: #121c30; border: 1px solid rgba(212,175,55,.35); border-radius: 16px; padding: 24px; }
+    h1 { margin: 0 0 8px; color: #d4af37; font-size: 24px; }
+    .sub { color: #cbd5e1; margin: 0 0 18px; font-size: 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input { flex: 1; min-width: 220px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(148,163,184,.35); background: #0b1220; color: #fff; font-size: 15px; }
+    button { padding: 12px 20px; border-radius: 10px; border: none; background: #d4af37; color: #0b1220; font-weight: 700; cursor: pointer; }
+    #msg { margin-top: 10px; font-size: 14px; min-height: 22px; }
+    #content { display: none; margin-top: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .item-btn { background: #1e293b; color: #f8fafc; border: 1px solid rgba(212,175,55,.45); text-align: center; }
+    .exam-btn { display: inline-block; text-decoration: none; background: #16a34a; color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 700; margin-bottom: 14px; }
+    iframe { width: 100%; height: 70vh; border: 1px solid rgba(212,175,55,.35); border-radius: 12px; background: #0b1020; }
+    .footer { margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(148,163,184,.2); font-size: 13px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>بوابة إيجوث VIP</h1>
+    <p class="sub">أدخل كود الدخول لفتح ملفات الـ PDF ورابط الامتحان:</p>
+
+    <div class="row" id="lockRow">
+      <input id="codeInput" type="text" placeholder="مثال: EGOTH-2001-Y4HV" autocomplete="off" />
+      <button id="unlockBtn" type="button">تفعيل</button>
+    </div>
+    <div id="msg"></div>
+
+    <div id="content">
+      <a class="exam-btn" id="examLink" href="#" target="_blank" rel="noopener">دخول الامتحان</a>
+      <div class="grid" id="pdfGrid"></div>
+      <iframe id="pdfFrame" title="عرض PDF"></iframe>
+    </div>
+
+    <div class="footer">واتساب: 01279000655 | فودافون كاش: 01064049154</div>
+  </div>
+
+  <script>
+    const DB_URL = "https://moaz-8a0f0-default-rtdb.firebaseio.com";
+    const EXAM_URL = "https://example.com/exam";
+    const PDF_FILES = [
+      { title: "السياحة والبيئة VIP", path: "pdf/tourism-env.pdf" },
+      { title: "اللغة الإنجليزية ESP VIP", path: "pdf/english-esp.pdf" },
+      { title: "اللغة الإيطالية VIP", path: "pdf/italian.pdf" },
+      { title: "اللغة الفرنسية VIP", path: "pdf/french.pdf" },
+      { title: "تاريخ مصر القديمة VIP", path: "pdf/ancient-egypt.pdf" },
+      { title: "مبادئ الإدارة VIP", path: "pdf/management.pdf" },
+      { title: "مبادئ الاقتصاد VIP", path: "pdf/economics.pdf" },
+      { title: "ملخص معاذ VIP", path: "pdf/moaz.pdf" }
+    ];
+
+    function getDeviceId() {
+      let id = localStorage.getItem("egoth_device_id");
+      if (!id) {
+        id = "DEV-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2, 8));
+        localStorage.setItem("egoth_device_id", id);
+      }
+      return id;
+    }
+
+    function openPortal() {
+      document.getElementById("lockRow").style.display = "none";
+      document.getElementById("content").style.display = "block";
+      if (EXAM_URL && EXAM_URL !== "https://example.com/exam") {
+        document.getElementById("examLink").href = EXAM_URL;
+      } else {
+        document.getElementById("examLink").style.display = "none";
+      }
+
+      const grid = document.getElementById("pdfGrid");
+      const frame = document.getElementById("pdfFrame");
+      grid.innerHTML = PDF_FILES.map((f, i) =>
+        `<button class="item-btn" type="button" data-i="${i}">${f.title}</button>`
+      ).join("");
+
+      grid.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          frame.src = PDF_FILES[Number(btn.dataset.i)].path;
+        });
+      });
+
+      if (PDF_FILES[0]) frame.src = PDF
